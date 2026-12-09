@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="format-detection" content="telephone=no">
+  <title>購買規則整理｜新版控貨助手</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #18212f;
+      --text-muted: #526071;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --new-bg: #fff1e6;
+      --new-border: #fdba74;
+      --new-text: #c2410c;
+
+      --old-bg: #f1f5f9;
+      --old-text: #475569;
+
+      --ok-bg: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --ok-text: #047857;
+
+      --limit-bg: #eff6ff;
+      --limit-border: #bfdbfe;
+      --limit-text: #1d4ed8;
+
+      --ban-bg: #fff1f2;
+      --ban-border: #fecdd3;
+      --ban-text: #be123c;
+
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+
+      --accent: #0f172a;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 calc(32px + env(safe-area-inset-bottom));
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.6;
+      color: var(--text);
+      background-color: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 14px 0;
+    }
+
+    /* Header */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 20px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+    }
+
+    .hero-sub {
+      margin: 8px 0 0;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .legend-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      touch-action: manipulation;
+      min-height: 36px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .filter-btn[aria-pressed="true"] {
+      background: #ea580c;
+      border-color: #fb923c;
+      color: #ffffff;
+    }
+
+    /* Sticky Quick Nav */
+    .nav-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(245, 246, 248, 0.92);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 8px 14px;
+      margin: 0 -14px 10px;
+      border-bottom: 1px solid rgba(226, 232, 240, 0.7);
+    }
+
+    .nav-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-bottom: 2px;
+    }
+
+    .nav-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-pill {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      min-height: 36px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      touch-action: manipulation;
+    }
+
+    .nav-pill:active {
+      background: #e2e8f0;
+    }
+
+    .nav-pill.nav-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      line-height: 1.4;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+
+    .badge-new {
+      background: var(--new-bg);
+      color: var(--new-text);
+      border: 1px solid var(--new-border);
+    }
+
+    .badge-new-dark {
+      background: rgba(251, 146, 60, 0.22);
+      color: #fdba74;
+      border: 1px solid rgba(251, 146, 60, 0.4);
+    }
+
+    .badge-old {
+      background: var(--old-bg);
+      color: var(--old-text);
+      border: 1px solid var(--border);
+    }
+
+    .badge-old-dark {
+      background: rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .badge-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+
+    .badge-step {
+      background: var(--accent);
+      color: #ffffff;
+      min-width: 24px;
+      height: 24px;
+      justify-content: center;
+      padding: 0 7px;
+      font-size: 0.8rem;
+    }
+
+    /* Sections */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 64px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-note {
+      margin: -4px 0 14px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      border-left: 3px solid var(--accent);
+      padding: 8px 10px;
+      border-radius: 0 8px 8px 0;
+    }
+
+    /* Step cards for Customer Types */
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      background: #ffffff;
+    }
+
+    .step-card.has-new {
+      border-color: var(--new-border);
+      background: linear-gradient(to bottom, #ffffff, #fffaf5);
+    }
+
+    .step-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .step-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .step-name {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .step-body {
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+
+    .new-clause {
+      margin-top: 8px;
+      padding: 9px 11px;
+      background: var(--new-bg);
+      border: 1px solid var(--new-border);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      color: #7c2d12;
+    }
+
+    .new-clause strong {
+      color: var(--new-text);
+    }
+
+    .cross-period-box {
+      margin-top: 10px;
+      padding: 11px 12px;
+      background: #f8fafc;
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      font-size: 0.9rem;
+    }
+
+    .cross-period-title {
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .cross-period-box ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .cross-period-box li + li {
+      margin-top: 5px;
+    }
+
+    /* Quota List */
+    .quota-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .quota-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 13px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #ffffff;
+    }
+
+    .quota-item.is-new {
+      border-color: var(--new-border);
+      background: #fffaf5;
+    }
+
+    .quota-left {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .quota-who {
+      font-weight: 700;
+      font-size: 0.96rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .quota-sub {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .quota-pill {
+      flex: 0 0 auto;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .pill-ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: var(--ok-border);
+    }
+
+    .pill-limit {
+      background: var(--limit-bg);
+      color: var(--limit-text);
+      border-color: var(--limit-border);
+    }
+
+    .pill-ban {
+      background: var(--ban-bg);
+      color: var(--ban-text);
+      border-color: var(--ban-border);
+    }
+
+    .callout-box {
+      margin-top: 12px;
+      padding: 12px 13px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+    }
+
+    .callout-new {
+      background: var(--new-bg);
+      border: 1px solid var(--new-border);
+      color: #7c2d12;
+    }
+
+    .callout-title {
+      font-weight: 800;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Common Rules */
+    .rule-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rule-item {
+      padding: 11px 13px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      font-size: 0.94rem;
+    }
+
+    .rule-item.has-new {
+      background: #fffaf5;
+      border-color: var(--new-border);
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .reason-chip {
+      display: inline-block;
+      background: #ffffff;
+      border: 1px solid var(--new-border);
+      color: var(--new-text);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .quote-chip {
+      display: block;
+      margin-top: 7px;
+      padding: 8px 10px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Launch & Pending */
+    .launch-box {
+      padding: 13px 14px;
+      background: var(--new-bg);
+      border: 1px solid var(--new-border);
+      border-radius: 12px;
+      font-size: 0.95rem;
+      color: #7c2d12;
+    }
+
+    .pending-section {
+      border-color: var(--warn-border);
+      background: linear-gradient(to bottom, #ffffff, #fffdf4);
+    }
+
+    .pending-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .pending-item {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: 11px;
+      padding: 11px 13px;
+      font-size: 0.93rem;
+      color: #78350f;
+    }
+
+    .question-box {
+      margin-top: 12px;
+      padding: 14px;
+      background: #fef3c7;
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      color: #78350f;
+      font-weight: 700;
+      font-size: 0.97rem;
+    }
+
+    /* Interactive Checker */
+    .checker-section {
+      border-color: #cbd5e1;
+      background: linear-gradient(to bottom, #ffffff, #f8fafc);
+    }
+
+    .q-block {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #ffffff;
+      margin-bottom: 10px;
+      transition: opacity 0.15s ease;
+    }
+
+    .q-block.is-skipped {
+      opacity: 0.45;
+      background: #f8fafc;
+    }
+
+    .q-label {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+    }
+
+    .q-sub {
+      font-size: 0.82rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .choice-btn {
+      appearance: none;
+      flex: 1 1 auto;
+      min-width: 110px;
+      min-height: 42px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      text-align: center;
+      transition: all 0.12s ease;
+    }
+
+    .choice-btn[aria-pressed="true"] {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .choice-btn:disabled {
+      cursor: not-allowed;
+    }
+
+    .result-box {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+    }
+
+    .result-box.res-ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: #065f46;
+    }
+
+    .result-box.res-limit {
+      background: var(--limit-bg);
+      border-color: var(--limit-border);
+      color: #1e3a8a;
+    }
+
+    .result-box.res-ban {
+      background: var(--ban-bg);
+      border-color: var(--ban-border);
+      color: #881337;
+    }
+
+    .result-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .result-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .result-detail {
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+
+    .reset-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      min-height: 34px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* Filter mode: only show new changes */
+    body.only-new [data-kind="old"] {
+      display: none !important;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 12px 8px 6px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .top-link {
+      display: inline-block;
+      margin-top: 8px;
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 999px;
+    }
+
+    @media (max-width: 420px) {
+      .quota-item {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .quota-pill {
+        align-self: flex-start;
+      }
+    }
+  </style>
+</head>
+<body id="top">
+  <div class="container">
+    <!-- Hero Header -->
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <h1>購買規則整理（新版控貨助手）</h1>
+          <p class="hero-sub">包含本次討論修改的新規定，以及現有沿用的判斷流程。</p>
+        </div>
+      </div>
+      <div class="legend-row">
+        <div class="legend-badges">
+          <span class="badge badge-new-dark">★ 本次新改</span>
+          <span class="badge badge-old-dark">照舊</span>
+        </div>
+        <button type="button" id="toggleNewBtn" class="filter-btn" aria-pressed="false">
+          只看 ★ 新改項目
+        </button>
+      </div>
+    </header>
+
+    <!-- Sticky Navigation -->
+    <nav class="nav-wrap" aria-label="快速跳轉">
+      <div class="nav-scroll">
+        <a class="nav-pill" href="#sec-type">一、客人類型</a>
+        <a class="nav-pill" href="#sec-quota">二、能買幾件</a>
+        <a class="nav-pill" href="#sec-common">三、共同規則</a>
+        <a class="nav-pill" href="#sec-start">四、何時開始</a>
+        <a class="nav-pill nav-warn" href="#sec-pending">待確認</a>
+        <a class="nav-pill" href="#sec-checker">快速判斷</a>
+      </div>
+    </nav>
+
+    <!-- Section 1 -->
+    <section class="section" id="sec-type">
+      <div class="section-header">
+        <h2 class="section-title">一、先判斷客人類型</h2>
+      </div>
+      <div class="section-note">
+        <strong>判斷原則：照順序 1 → 4 檢查，符合一條就停。</strong>
+      </div>
+
+      <div class="step-list">
+        <!-- Step 1 -->
+        <article class="step-card has-new" data-kind="mixed">
+          <div class="step-head">
+            <div class="step-name-wrap">
+              <span class="badge badge-step">1</span>
+              <span class="step-name">老客人</span>
+              <span class="badge badge-new">★ 含新改條件</span>
+            </div>
+          </div>
+          <div class="step-body">
+            兩年內在本店有「已送達／已完成」的訂單；
+            <div class="new-clause">
+              <strong>★ 或</strong> 聊聊顯示「本店成功訂單」大於 0（兩年前、2021 年起買過的也算）。
+            </div>
+          </div>
+        </article>
+
+        <!-- Step 2 -->
+        <article class="step-card" data-kind="old">
+          <div class="step-head">
+            <div class="step-name-wrap">
+              <span class="badge badge-step">2</span>
+              <span class="step-name">曾逾期未取件</span>
+              <span class="badge badge-old">照舊</span>
+            </div>
+          </div>
+          <div class="step-body">
+            沒取過貨，曾有訂單因為「逾期未取件」不成立。
+          </div>
+        </article>
+
+        <!-- Step 3 -->
+        <article class="step-card" data-kind="old">
+          <div class="step-head">
+            <div class="step-name-wrap">
+              <span class="badge badge-step">3</span>
+              <span class="step-name">上一筆還沒取貨</span>
+              <span class="badge badge-old">照舊</span>
+            </div>
+          </div>
+          <div class="step-body">
+            沒取過貨，但有「待付款」、「待出貨」或「已出貨」的訂單。
+            <div class="cross-period-box">
+              <div class="cross-period-title">跨期規則（第 3 類才用）— 要看上一期：</div>
+              <ul>
+                <li>上一期有得標，或已經被限：<strong>這期 0 件</strong>。</li>
+                <li>上一期沒得標也沒被限：那筆是這期自己的單，<strong>改算新客人</strong>，接著看第二步的評價。</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- Step 4 -->
+        <article class="step-card" data-kind="old">
+          <div class="step-head">
+            <div class="step-name-wrap">
+              <span class="badge badge-step">4</span>
+              <span class="step-name">新客人</span>
+              <span class="badge badge-old">照舊</span>
+            </div>
+          </div>
+          <div class="step-body">
+            上面三種都不是。
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 2 -->
+    <section class="section" id="sec-quota">
+      <div class="section-header">
+        <h2 class="section-title">二、這一期能買幾件</h2>
+      </div>
+
+      <div class="quota-list">
+        <div class="quota-item" data-kind="old">
+          <div class="quota-left">
+            <div class="quota-who">
+              老客人
+              <span class="badge badge-old">照舊</span>
+            </div>
+          </div>
+          <span class="quota-pill pill-ok">不限</span>
+        </div>
+
+        <div class="quota-item" data-kind="old">
+          <div class="quota-left">
+            <div class="quota-who">
+              曾逾期未取件
+              <span class="badge badge-old">照舊</span>
+            </div>
+          </div>
+          <span class="quota-pill pill-ban">0 件</span>
+        </div>
+
+        <div class="quota-item" data-kind="old">
+          <div class="quota-left">
+            <div class="quota-who">
+              上一筆還沒取貨
+              <span class="badge badge-old">照舊</span>
+            </div>
+            <div class="quota-sub">跨期規則改算新客人的除外</div>
+          </div>
+          <span class="quota-pill pill-ban">0 件</span>
+        </div>
+
+        <div class="quota-item is-new" data-kind="new">
+          <div class="quota-left">
+            <div class="quota-who">
+              <span class="badge badge-new">★ 新改</span>
+              新客人・評價 4.8 以上
+            </div>
+            <div class="quota-sub">整期最多 8 件，<strong>不能買預購</strong></div>
+          </div>
+          <span class="quota-pill pill-limit">最多 8 件</span>
+        </div>
+
+        <div class="quota-item is-new" data-kind="new">
+          <div class="quota-left">
+            <div class="quota-who">
+              <span class="badge badge-new">★ 新改</span>
+              新客人・評價 4.7 以下或沒有評價
+            </div>
+            <div class="quota-sub">不可以購買</div>
+          </div>
+          <span class="quota-pill pill-ban">0 件</span>
+        </div>
+      </div>
+
+      <div class="callout-box callout-new" data-kind="new">
+        <div class="callout-title">
+          <span class="badge badge-new">★ 新改</span>
+          評價怎麼看？
+        </div>
+        <div>
+          評價照<strong>聊聊畫面上的一位小數</strong>算：剛好 <strong>4.8</strong> 算 4.8 以上，<strong>4.7 和以下</strong>算不能買。<br>
+          例如：精確分數 <strong>4.75～4.79</strong> 在畫面顯示 <strong>4.8</strong>，所以<strong>可以買 8 件</strong>。
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3 -->
+    <section class="section" id="sec-common">
+      <div class="section-header">
+        <h2 class="section-title">三、共同規則</h2>
+        <span class="badge badge-old">照舊（含新增未得標原因）</span>
+      </div>
+
+      <ul class="rule-list">
+        <li class="rule-item" data-kind="old">
+          <strong>一期定義：</strong>「一期」是同一個結單日的所有場次，直播和回放都算，件數一場一場累計。
+        </li>
+        <li class="rule-item" data-kind="old">
+          <strong>最嚴原則：</strong>同一期裡，同一位客人取<strong>最嚴</strong>的判定。前面某一場是 0 件，後面就算改判，這期還是 0 件。
+        </li>
+        <li class="rule-item has-new" data-kind="mixed">
+          <strong>未得標處理與原因：</strong>被擋下的件數不占庫存，進未得標名單並寫原因。
+          <div class="tag-row">
+            <span class="badge badge-new">★ 新增兩種原因</span>
+            <span class="reason-chip">新客人評價未達 4.8</span>
+            <span class="reason-chip">新客人沒有評價</span>
+          </div>
+        </li>
+        <li class="rule-item" data-kind="old">
+          <strong>通知與明細備註：</strong>未得標的客人不會收到通知。新客人的明細最後還是會加註：
+          <span class="quote-chip">「新客人每期限購 8 件，且不能購買預購商品」</span>
+        </li>
+        <li class="rule-item" data-kind="old">
+          <strong>預檢新客人：</strong>私訊過、通過預檢的新客人，一樣照上面的規則。
+        </li>
+      </ul>
+    </section>
+
+    <!-- Section 4 -->
+    <section class="section" id="sec-start" data-kind="new">
+      <div class="section-header">
+        <h2 class="section-title">四、什麼時候開始</h2>
+        <span class="badge badge-new">★ 新改</span>
+      </div>
+
+      <div class="launch-box">
+        從<strong>結單 12/7 的下一期</strong>開始，而且是<strong>用新版控貨助手開的那一期</strong>才套用。進行中的期別不會中途換規則。
+      </div>
+    </section>
+
+    <!-- Section 5: Pending -->
+    <section class="section pending-section" id="sec-pending">
+      <div class="section-header">
+        <h2 class="section-title">五、還沒定的事項</h2>
+        <span class="badge badge-warn">待確認</span>
+      </div>
+
+      <ul class="pending-list">
+        <li class="pending-item">
+          <strong>評價讀不到</strong>（例如聊聊對話一直載不出來）：建議當成沒有評價，算 <strong>0 件</strong>。
+        </li>
+        <li class="pending-item">
+          <strong>12/7 的下一期開始了沒</strong>：如果已經用 <strong>0.1.22</strong> 開了，新規則要從<strong>再下一期</strong>才開始。
+        </li>
+        <li class="pending-item">
+          <strong>兩年前訂單數確認</strong>：「本店成功訂單數有算到兩年以前」目前只比對了一位客人，正式改之前會再找一位只在兩年前買過的客人確認。
+        </li>
+      </ul>
+
+      <div class="question-box">
+        待回覆確認：評價讀不到的人，照建議算 0 件可以嗎？
+      </div>
+    </section>
+
+    <!-- Interactive Quick Checker -->
+    <section class="section checker-section" id="sec-checker">
+      <div class="section-header">
+        <h2 class="section-title">快速判斷工具（手機試算）</h2>
+        <button type="button" id="resetCheckerBtn" class="reset-btn">重置重選</button>
+      </div>
+      <div class="section-note">
+        依序點選客人狀況，自動套用「符合一條就停」與跨期規則，算出本期可買件數。
+      </div>
+
+      <!-- Q1 -->
+      <div class="q-block" id="q1-block">
+        <div class="q-label">
+          <span class="badge badge-step">1</span>
+          <div>
+            兩年內有「已送達／已完成」訂單，或聊聊成功訂單 &gt; 0？
+            <span class="q-sub">包含兩年前、2021 年起買過的也算</span>
+          </div>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="choice-btn" data-q="q1" data-val="yes" aria-pressed="false">是（老客人）</button>
+          <button type="button" class="choice-btn" data-q="q1" data-val="no" aria-pressed="false">否</button>
+        </div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="q-block" id="q2-block">
+        <div class="q-label">
+          <span class="badge badge-step">2</span>
+          <div>
+            沒取過貨，曾有訂單因「逾期未取件」不成立？
+          </div>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="choice-btn" data-q="q2" data-val="yes" aria-pressed="false">是</button>
+          <button type="button" class="choice-btn" data-q="q2" data-val="no" aria-pressed="false">否</button>
+        </div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="q-block" id="q3-block">
+        <div class="q-label">
+          <span class="badge badge-step">3</span>
+          <div>
+            沒取過貨，目前有「待付款／待出貨／已出貨」訂單？
+            <span class="q-sub">若有，需搭配「上一期」紀錄判斷跨期規則</span>
+          </div>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="choice-btn" data-q="q3" data-val="none" aria-pressed="false">無未取訂單</button>
+          <button type="button" class="choice-btn" data-q="q3" data-val="prev_yes" aria-pressed="false">有，且上一期有得標或被限</button>
+          <button type="button" class="choice-btn" data-q="q3" data-val="prev_no" aria-pressed="false">有，上一期沒得標也沒被限</button>
+        </div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="q-block" id="q4-block">
+        <div class="q-label">
+          <span class="badge badge-step">4</span>
+          <div>
+            新客人評價（依聊聊畫面一位小數）
+            <span class="q-sub">例：4.75～4.79 畫面顯示 4.8，算 4.8 以上</span>
+          </div>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="choice-btn" data-q="q4" data-val="high" aria-pressed="false">4.8 以上（含 4.8）</button>
+          <button type="button" class="choice-btn" data-q="q4" data-val="low" aria-pressed="false">4.7 以下</button>
+          <button type="button" class="choice-btn" data-q="q4" data-val="empty" aria-pressed="false">沒有評價</button>
+          <button type="button" class="choice-btn" data-q="q4" data-val="unread" aria-pressed="false">讀不到（暫擬 0 件）</button>
+        </div>
+      </div>
+
+      <div class="result-box" id="checkerResult">
+        <div class="result-top">
+          <span class="result-title">請依序點選上方條件</span>
+        </div>
+        <div class="result-detail">
+          點選條件後，這裡會顯示客人類型、這期可買件數與備註事項。
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>單檔離線網頁・可直接傳送至手機用瀏覽器開啟</div>
+      <a class="top-link" href="#top">回到頂部 ↑</a>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      // Filter toggle: show all vs only new changes
+      var toggleNewBtn = document.getElementById("toggleNewBtn");
+      toggleNewBtn.addEventListener("click", function () {
+        var active = toggleNewBtn.getAttribute("aria-pressed") === "true";
+        var next = !active;
+        toggleNewBtn.setAttribute("aria-pressed", String(next));
+        toggleNewBtn.textContent = next ? "僅顯示 ★ 新改（點此看全部）" : "只看 ★ 新改項目";
+        document.body.classList.toggle("only-new", next);
+      });
+
+      // Interactive checker state
+      var state = { q1: null, q2: null, q3: null, q4: null };
+      var blocks = {
+        q1: document.getElementById("q1-block"),
+        q2: document.getElementById("q2-block"),
+        q3: document.getElementById("q3-block"),
+        q4: document.getElementById("q4-block")
+      };
+      var resultBox = document.getElementById("checkerResult");
+      var allButtons = document.querySelectorAll(".choice-btn");
+
+      function setSkipped(blockKey, skipped) {
+        blocks[blockKey].classList.toggle("is-skipped", skipped);
+        var btns = blocks[blockKey].querySelectorAll(".choice-btn");
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].disabled = skipped;
+        }
+      }
+
+      function renderChecker() {
+        // Sync button pressed states
+        for (var i = 0; i < allButtons.length; i++) {
+          var btn = allButtons[i];
+          var q = btn.getAttribute("data-q");
+          var val = btn.getAttribute("data-val");
+          btn.setAttribute("aria-pressed", String(state[q] === val));
+        }
+
+        // Determine skipped blocks (符合一條就停)
+        var skipQ2 = state.q1 === "yes";
+        var skipQ3 = skipQ2 || state.q2 === "yes";
+        var needQ4 = !skipQ3 && (state.q3 === "none" || state.q3 === "prev_no");
+        var skipQ4 = skipQ3 || state.q3 === "prev_yes";
+
+        setSkipped("q2", skipQ2);
+        setSkipped("q3", skipQ3);
+        setSkipped("q4", skipQ4);
+
+        // Compute result
+        var cls = "result-box";
+        var title = "請依序點選上方條件";
+        var pill = "";
+        var detail = "點選條件後，這裡會顯示客人類型、這期可買件數與備註事項。";
+
+        if (state.q1 === "yes") {
+          cls += " res-ok";
+          title = "順序 1：老客人";
+          pill = '<span class="quota-pill pill-ok">不限件數</span>';
+          detail = "符合第 1 條即停止判斷。<br>共同規則提醒：若本期前面場次曾被判 0 件，依最嚴原則這期仍為 0 件。";
+        } else if (state.q1 === "no" && state.q2 === "yes") {
+          cls += " res-ban";
+          title = "順序 2：曾逾期未取件";
+          pill = '<span class="quota-pill pill-ban">0 件（不可購買）</span>';
+          detail = "符合第 2 條即停止判斷。被擋下的件數不占庫存、不會通知客人。";
+        } else if (state.q1 === "no" && state.q2 === "no" && state.q3 === "prev_yes") {
+          cls += " res-ban";
+          title = "順序 3：上一筆還沒取貨";
+          pill = '<span class="quota-pill pill-ban">0 件（不可購買）</span>';
+          detail = "上一期有得標或已經被限，維持判定 0 件。被擋下的件數不占庫存、不會通知客人。";
+        } else if (needQ4 && state.q4) {
+          var viaCross = state.q3 === "prev_no" ? "（原第 3 類依跨期規則改算新客人）" : "";
+          if (state.q4 === "high") {
+            cls += " res-limit";
+            title = "新客人・評價 4.8 以上";
+            pill = '<span class="quota-pill pill-limit">整期最多 8 件</span>';
+            detail = viaCross + (viaCross ? "<br>" : "") +
+              "• 整期累計最多 8 件，<strong>不能買預購商品</strong>。<br>" +
+              "• 明細最後加註：「新客人每期限購 8 件，且不能購買預購商品」。<br>" +
+              "• 若本期前場已判 0 件，依最嚴原則仍為 0 件。";
+          } else if (state.q4 === "low") {
+            cls += " res-ban";
+            title = "新客人・評價 4.7 以下";
+            pill = '<span class="quota-pill pill-ban">0 件（不可購買）</span>';
+            detail = viaCross + (viaCross ? "<br>" : "") +
+              "• 不占庫存，進未得標名單，寫入原因：<strong>「新客人評價未達 4.8」</strong>。<br>" +
+              "• 未得標的客人不會收到通知。";
+          } else if (state.q4 === "empty") {
+            cls += " res-ban";
+            title = "新客人・沒有評價";
+            pill = '<span class="quota-pill pill-ban">0 件（不可購買）</span>';
+            detail = viaCross + (viaCross ? "<br>" : "") +
+              "• 不占庫存，進未得標名單，寫入原因：<strong>「新客人沒有評價」</strong>。<br>" +
+              "• 未得標的客人不會收到通知。";
+          } else if (state.q4 === "unread") {
+            cls += " res-ban";
+            title = "新客人・評價讀不到（待確認）";
+            pill = '<span class="quota-pill pill-ban">建議 0 件</span>';
+            detail = viaCross + (viaCross ? "<br>" : "") +
+              "• <strong>此項尚待最終確認</strong>：目前建議當成沒有評價，算 0 件（原因：「新客人沒有評價」）。";
+          }
+        } else if (state.q1 === null && (state.q2 !== null || state.q3 !== null || state.q4 !== null)) {
+          title = "請先確認第 1 題";
+          detail = "因為判斷採「照順序、符合一條就停」，請先點選第 1 題（是否符合老客人條件）。";
+        } else if (state.q1 === "no") {
+          if (state.q2 === null) {
+            detail = "請繼續點選第 2 題（是否曾逾期未取件）。";
+          } else if (state.q3 === null) {
+            detail = "請繼續點選第 3 題（是否有待付款／待出貨／已出貨訂單）。";
+          } else if (needQ4 && state.q4 === null) {
+            detail = (state.q3 === "prev_no" ? "跨期規則已改算新客人，" : "判定為新客人，") + "請繼續點選第 4 題的評價狀態。";
+          }
+        }
+
+        resultBox.className = cls;
+        resultBox.innerHTML =
+          '<div class="result-top"><span class="result-title">' + title + "</span>" + pill + "</div>" +
+          '<div class="result-detail">' + detail + "</div>";
+      }
+
+      for (var i = 0; i < allButtons.length; i++) {
+        allButtons[i].addEventListener("click", function () {
+          var q = this.getAttribute("data-q");
+          var val = this.getAttribute("data-val");
+          state[q] = state[q] === val ? null : val;
+          renderChecker();
+        });
+      }
+
+      document.getElementById("resetCheckerBtn").addEventListener("click", function () {
+        state.q1 = null;
+        state.q2 = null;
+        state.q3 = null;
+        state.q4 = null;
+        renderChecker();
+      });
+
+      renderChecker();
+    })();
+  </script>
+</body>
+</html>
